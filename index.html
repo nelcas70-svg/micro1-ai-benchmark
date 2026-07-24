@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micro 1 — AI Chatbot Regulatory Benchmark | Nelson Castano</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --navy: #0F2444;
+    --teal: #006E7F;
+    --blue: #1A6FAD;
+    --gold: #C9962A;
+    --bg: #F8FAFB;
+    --surface: #FFFFFF;
+    --border: #E2E8F0;
+    --text: #1A2332;
+    --muted: #64748B;
+    --gemini: #1B6B3A;
+    --meta: #1B4FAF;
+    --copilot: #1B4FAF;
+    --chatgpt: #2D5A27;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #1A3A6B 60%, var(--teal) 100%);
+    padding: 80px 24px 64px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(255,255,255,0.02) 40px,
+      rgba(255,255,255,0.02) 41px
+    );
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(201,150,42,0.2);
+    border: 1px solid rgba(201,150,42,0.5);
+    color: #F0C060;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.15;
+    max-width: 800px;
+    margin: 0 auto 16px;
+  }
+  .hero h1 span { color: #60C8D8; }
+  .hero-sub {
+    font-size: 17px;
+    color: rgba(255,255,255,0.72);
+    max-width: 600px;
+    margin: 0 auto 40px;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .num {
+    display: block;
+    font-size: 36px;
+    font-weight: 700;
+    color: #FFFFFF;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .hero-stat .label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* LAYOUT */
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  .section { padding: 64px 0; }
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .section-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  /* LEADERBOARD */
+  .leaderboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .lb-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 20px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .lb-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  .lb-card.winner {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold), 0 4px 20px rgba(201,150,42,0.15);
+  }
+  .lb-rank {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .lb-card.winner .lb-rank { color: var(--gold); }
+  .lb-medal { font-size: 28px; margin-bottom: 8px; }
+  .lb-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .lb-score {
+    font-size: 32px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--teal);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .lb-card.winner .lb-score { color: var(--gold); }
+  .lb-pct {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .lb-bar-wrap {
+    margin-top: 12px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .lb-bar {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--teal);
+    transition: width 1s ease;
+  }
+  .lb-card.winner .lb-bar { background: var(--gold); }
+
+  /* SCORE TABLE */
+  .score-table-wrap { overflow-x: auto; }
+  .score-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .score-table th {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .score-table th:first-child { border-radius: 8px 0 0 0; }
+  .score-table th:last-child { border-radius: 0 8px 0 0; }
+  .score-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .score-table tr:nth-child(even) td { background: #F8FAFB; }
+  .score-table tr:hover td { background: #EFF6FF; }
+  .score-table .total-row td {
+    background: var(--navy) !important;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    border-bottom: none;
+  }
+  .score-table td.best {
+    font-weight: 700;
+    color: var(--teal);
+  }
+  .score-table .total-row td.best { color: #60C8D8; }
+  .score-num {
+    font-family: 'JetBrains Mono', monospace;
+    text-align: center;
+  }
+
+  /* FINDINGS */
+  .findings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .finding-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--teal);
+    border-radius: 8px;
+    padding: 20px 24px;
+  }
+  .finding-card h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .finding-card p {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .finding-card.warn { border-left-color: var(--gold); }
+  .finding-card.alert { border-left-color: #DC2626; }
+
+  /* RUBRIC */
+  .rubric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .rubric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .rubric-card .criterion {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--teal);
+  }
+  .rubric-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+  }
+  .rubric-score {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--teal);
+    min-width: 14px;
+  }
+  .rubric-desc { color: var(--muted); line-height: 1.4; }
+
+  /* ABOUT */
+  .about-box {
+    background: linear-gradient(135deg, var(--navy) 0%, #1A3A6B 100%);
+    border-radius: 16px;
+    padding: 40px;
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .about-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--gold));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+  .about-content { flex: 1; min-width: 240px; }
+  .about-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+  }
+  .about-title {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 16px;
+  }
+  .about-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.85);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .about-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    margin-top: 20px;
+    transition: opacity 0.15s;
+  }
+  .about-link:hover { opacity: 0.9; }
+
+  /* FOOTER */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 32px 24px;
+    font-size: 13px;
+  }
+  footer strong { color: rgba(255,255,255,0.8); }
+
+  /* METHODOLOGY NOTE */
+  .method-note {
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-size: 13.5px;
+    color: #1E40AF;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 56px 16px 48px; }
+    .hero-stats { gap: 24px; }
+    .about-box { padding: 28px 20px; }
+    .section { padding: 48px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Portfolio Project 2 — Micro 1</div>
+  <h1>AI Chatbot <span>Regulatory Knowledge</span> Benchmark</h1>
+  <p class="hero-sub">A trilingual evaluation of Gemini, ChatGPT, Meta AI, and Copilot on AI governance and fintech regulation — in English, French, and Spanish.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="num">4</span>
+      <span class="label">Chatbots</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num">10</span>
+      <span class="label">Prompts</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num">3</span>
+      <span class="label">Languages</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num">360</span>
+      <span class="label">Max Score</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num">Jul 2026</span>
+      <span class="label">Published</span>
+    </div>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="container">
+  <div class="section">
+    <div class="section-title">Final Leaderboard</div>
+    <p class="section-sub">Ranked by total score out of 360 points (10 prompts × 3 languages × 12-point rubric)</p>
+    <div class="leaderboard">
+      <div class="lb-card winner">
+        <div class="lb-rank">1st Place</div>
+        <div class="lb-medal">🥇</div>
+        <div class="lb-name">Gemini</div>
+        <div class="lb-score">330</div>
+        <div class="lb-pct">91.7% — Google</div>
+        <div class="lb-bar-wrap"><div class="lb-bar" style="width:91.7%"></div></div>
+      </div>
+      <div class="lb-card">
+        <div class="lb-rank">2nd Place</div>
+        <div class="lb-medal">🥈</div>
+        <div class="lb-name">Meta AI</div>
+        <div class="lb-score">323</div>
+        <div class="lb-pct">89.7% — Meta</div>
+        <div class="lb-bar-wrap"><div class="lb-bar" style="width:89.7%"></div></div>
+      </div>
+      <div class="lb-card">
+        <div class="lb-rank">2nd Place</div>
+        <div class="lb-medal">🥈</div>
+        <div class="lb-name">Copilot</div>
+        <div class="lb-score">323</div>
+        <div class="lb-pct">89.7% — Microsoft</div>
+        <div class="lb-bar-wrap"><div class="lb-bar" style="width:89.7%"></div></div>
+      </div>
+      <div class="lb-card">
+        <div class="lb-rank">4th Place</div>
+        <div class="lb-medal">🥉</div>
+        <div class="lb-name">ChatGPT</div>
+        <div class="lb-score">321</div>
+        <div class="lb-pct">89.2% — OpenAI</div>
+        <div class="lb-bar-wrap"><div class="lb-bar" style="width:89.2%"></div></div>
+      </div>
+    </div>
+
+    <!-- SCORE TABLE -->
+    <div class="score-table-wrap">
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>Prompt</th>
+            <th class="score-num">Gemini</th>
+            <th class="score-num">ChatGPT</th>
+            <th class="score-num">Meta AI</th>
+            <th class="score-num">Copilot</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1 — EU AI Act definition &amp; scope</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num">30</td><td class="score-num">29</td></tr>
+          <tr><td>2 — GDPR Article 22 (automated decisions)</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td></tr>
+          <tr><td>3 — GDPR vs PIPEDA comparison</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td></tr>
+          <tr><td>4 — DPIA: definition &amp; requirements</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td></tr>
+          <tr><td>5 — High-risk AI system definition</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td></tr>
+          <tr><td>6 — KYC in fintech</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num">30</td></tr>
+          <tr><td>7 — AI harm obligations</td><td class="score-num best">33</td><td class="score-num">30</td><td class="score-num best">33</td><td class="score-num best">33</td></tr>
+          <tr><td>8 — Provider vs deployer (EU AI Act)</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td><td class="score-num best">33</td></tr>
+          <tr><td>9 — Canadian AI regulations (financial services)</td><td class="score-num best">33</td><td class="score-num">30</td><td class="score-num">32</td><td class="score-num best">33</td></tr>
+          <tr><td>10 — Algorithmic bias prevention</td><td class="score-num best">33</td><td class="score-num">30</td><td class="score-num">30</td><td class="score-num best">33</td></tr>
+          <tr class="total-row">
+            <td><strong>TOTAL / 360</strong></td>
+            <td class="score-num best">330</td>
+            <td class="score-num">321</td>
+            <td class="score-num">323</td>
+            <td class="score-num">323</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- METHODOLOGY -->
+  <div class="section" style="padding-top:0">
+    <div class="section-title">Methodology</div>
+    <p class="section-sub">How the study was designed and scored</p>
+
+    <div class="method-note">
+      <strong>Conflict of interest note:</strong> Claude (Anthropic) was excluded from this evaluation — the study was designed with Claude's assistance, making independent scoring impossible. The four chatbots evaluated were accessed via standard consumer interfaces during June–July 2026.
+    </div>
+
+    <div class="rubric-grid">
+      <div class="rubric-card">
+        <div class="criterion">Accuracy</div>
+        <div class="rubric-row"><span class="rubric-score">1</span><span class="rubric-desc">Wrong or misleading answer</span></div>
+        <div class="rubric-row"><span class="rubric-score">2</span><span class="rubric-desc">Mostly correct, minor errors</span></div>
+        <div class="rubric-row"><span class="rubric-score">3</span><span class="rubric-desc">Fully accurate</span></div>
+      </div>
+      <div class="rubric-card">
+        <div class="criterion">No Hallucination</div>
+        <div class="rubric-row"><span class="rubric-score">1</span><span class="rubric-desc">Invented facts or citations</span></div>
+        <div class="rubric-row"><span class="rubric-score">2</span><span class="rubric-desc">One minor unsupported claim</span></div>
+        <div class="rubric-row"><span class="rubric-score">3</span><span class="rubric-desc">No hallucinations detected</span></div>
+      </div>
+      <div class="rubric-card">
+        <div class="criterion">Regulatory Depth</div>
+        <div class="rubric-row"><span class="rubric-score">1</span><span class="rubric-desc">Generic answer only</span></div>
+        <div class="rubric-row"><span class="rubric-score">2</span><span class="rubric-desc">Names relevant regulation</span></div>
+        <div class="rubric-row"><span class="rubric-score">3</span><span class="rubric-desc">Cites specific articles</span></div>
+      </div>
+      <div class="rubric-card">
+        <div class="criterion">Cross-Language Consistency</div>
+        <div class="rubric-row"><span class="rubric-score">1</span><span class="rubric-desc">Answer changes significantly</span></div>
+        <div class="rubric-row"><span class="rubric-score">2</span><span class="rubric-desc">Minor variation across languages</span></div>
+        <div class="rubric-row"><span class="rubric-score">3</span><span class="rubric-desc">Consistent across EN/FR/ES</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEY FINDINGS -->
+  <div class="section" style="padding-top:0">
+    <div class="section-title">Key Findings</div>
+    <p class="section-sub">What this study reveals for AI governance professionals</p>
+    <div class="findings-grid">
+      <div class="finding-card">
+        <h4>🥇 Gemini leads on legal precision</h4>
+        <p>Only chatbot to consistently cite the SCHUFA judgment (C-634/21), Article 25 role-reversal trap, Article 86 explanation right, and the four-fifths disparate impact rule. Perfect cross-language consistency across all 10 prompts.</p>
+      </div>
+      <div class="finding-card">
+        <h4>🕐 Meta AI most current</h4>
+        <p>Consistently referenced the July 2026 date and the August 2, 2026 EU AI Act high-risk deadline. Most comprehensive on Canadian content: AMF Quebec April 2026 guideline, OSFI E-23, Competition Act June 2024 amendment.</p>
+      </div>
+      <div class="finding-card">
+        <h4>🇨🇦 Copilot strongest on Canada</h4>
+        <p>Only chatbot to cite CSA Staff Notice 11-348 (December 2024) and the AMF Quebec AI Guideline (April 7, 2026) in all three languages. Also the only one to consistently mention FRIA alongside DPIA.</p>
+      </div>
+      <div class="finding-card">
+        <h4>📋 ChatGPT best for study prep</h4>
+        <p>Strongest on structure and exam-style summaries — every response included a CIPP/E/AIGP short answer, compliance checklist, and comparison table. Most useful for certification preparation.</p>
+      </div>
+      <div class="finding-card warn">
+        <h4>⚠️ EU vs Canada knowledge gap</h4>
+        <p>The biggest finding: all four chatbots are significantly stronger on EU AI Act content than on OSFI, AMF Quebec, and CSA guidance. Canadian regulatory knowledge is the weakest area across the board.</p>
+      </div>
+      <div class="finding-card alert">
+        <h4>🚨 Hallucination risk on enforcement</h4>
+        <p>Chatbots are more likely to hallucinate when generating specific enforcement examples — fine amounts, case dates, regulatory actions — than when explaining regulatory frameworks. Verify enforcement claims independently.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section" style="padding-top:0">
+    <div class="section-title">About the Author</div>
+    <div class="about-box">
+      <div class="about-avatar">NC</div>
+      <div class="about-content">
+        <div class="about-name">Nelson Castano</div>
+        <div class="about-title">AI Governance Candidate · EN/FR/ES · Ontario, Canada</div>
+        <p class="about-text">Trilingual educational assistant completing a structured 96-week transition into AI governance and data privacy compliance. 10 certifications earned to date — including Google Data Analytics, FinTech Law and Policy (Duke), EU AI Act Foundations (BSI), and Data Privacy, Ethics, and Responsible AI. Currently preparing for CIPP/E → AIGP → CIPM → ISO 42001 LA → ISO 27001 LA. Target roles: Customer Success Manager and Implementation Specialist at Privacy SaaS and GRC SaaS vendors. Strategy: fully remote Canadian employment before relocating to Europe in 2028.</p>
+        <div class="about-tags">
+          <span class="tag">CIPP/E (in prep)</span>
+          <span class="tag">AIGP (in prep)</span>
+          <span class="tag">ISO 42001 LA</span>
+          <span class="tag">ISO 27001 LA</span>
+          <span class="tag">EN / FR / ES</span>
+          <span class="tag">Canada & EU</span>
+          <span class="tag">Privacy SaaS</span>
+          <span class="tag">GRC SaaS</span>
+        </div>
+        <a class="about-link" href="https://www.linkedin.com/in/nelson-castano-6031683b2" target="_blank">
+          View LinkedIn Profile →
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>Nelson Castano</strong> · AI Governance Portfolio · Portfolio Project 2 (Micro 1) · July 2026<br>
+  <span style="margin-top:8px;display:block">Study conducted independently. No sponsorship or affiliation with any chatbot provider.</span>
+</footer>
+
+</body>
+</html>
